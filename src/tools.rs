@@ -256,7 +256,9 @@ fn judged(ask: impl FnOnce() -> Option<Verdict>) -> Option<Verdict> {
     }
     let verdict = ask()?;
     match &verdict {
-        Verdict::No(reason) => print_indented(&text::judge_asks(reason), style::gray),
+        Verdict::No(reason) | Verdict::NotJudged(reason) => {
+            print_indented(&text::judge_asks(reason), style::gray)
+        }
         Verdict::Unread => print_indented(text::JUDGE_UNREAD, style::gray),
         Verdict::Yes(_) => {}
     }
@@ -289,6 +291,7 @@ fn propose(
             match judged(|| judge::ask_write(&path, change, case)) {
                 None => return Ok(Outcome::Stopped),
                 Some(Verdict::Yes(reason)) => (Asking::Not, Some(reason)),
+                Some(Verdict::NotJudged(_)) => (Asking::OnYes, None),
                 Some(_) => (Asking::OnNo, None),
             }
         }

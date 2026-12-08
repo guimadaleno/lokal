@@ -447,8 +447,17 @@ fn take_up_mail(conversation: &mut Conversation, input: &mut Input) {
         return;
     }
     inbox.turn_on_mail(&messages);
+    note_the_persons_mail(conversation, &messages);
     let request = with_news(conversation, &peers::framed(&messages));
     turn(conversation, input, &request, None);
+}
+
+/// What the person wrote at another session's `>` is their request here
+/// too, for auto's judge.
+fn note_the_persons_mail(conversation: &mut Conversation, messages: &[peers::Message]) {
+    for words in peers::persons_words(messages) {
+        conversation.note_asked(words);
+    }
 }
 
 /// `@name …` at the `>`, for an open session: Lokal mails it what follows,
@@ -491,6 +500,7 @@ fn pass_on_messages(conversation: &mut Conversation, input: &mut Input) {
         return;
     }
     peers.inbox().person_acted(None);
+    note_the_persons_mail(conversation, &messages);
     // A blank line between the `>` and what follows, as after a request.
     showln!();
     let request = with_news(conversation, &peers::framed(&messages));

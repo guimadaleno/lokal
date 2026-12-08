@@ -54,6 +54,8 @@ pub enum Verdict {
     No(String),
     /// Nothing Lokal could read as a yes or a no: the person is asked.
     Unread,
+    /// Not asked, by Lokal's rule: the person is asked as without auto; why.
+    NotJudged(String),
 }
 
 /// Where the judge is asked, and what it reads besides the step: the
@@ -101,6 +103,11 @@ pub fn ask_write(path: &str, change: Change, case: &Case) -> Option<Verdict> {
 /// Asks the judge about `step`, with the spinner meanwhile. None when the
 /// person stopped it.
 fn ask(step: &str, case: &Case) -> Option<Verdict> {
+    // Mail can start a turn before the person asked anything here: with
+    // no request of theirs to weigh it against, they decide, as in manual.
+    if case.asked.is_empty() {
+        return Some(Verdict::NotJudged(text::NOTHING_ASKED_HERE.to_string()));
+    }
     let _keys = keys::KeyWatch::start();
     let server = case.server;
     let body = json!({
@@ -135,7 +142,6 @@ fn ask(step: &str, case: &Case) -> Option<Verdict> {
 
 fn question(step: &str, case: &Case) -> String {
     let asked = match case.asked {
-        [] => "(nothing yet)".to_string(),
         [only] => only.clone(),
         several => several
             .iter()
@@ -237,6 +243,39 @@ mod tests {
              Scratch folder, the assistant's own for temporary files: /tmp/lokal-1000/42\n\
              Files the assistant wrote this turn: src/lib.rs\nStep: run this command\n```\n\
              cargo test\n```"
+        );
+    }
+
+    #[test]
+    fn with_nothing_asked_the_person_decides() {
+        let server = Server {
+            address: "127.0.0.1:1".to_string(),
+            model: String::new(),
+            context: None,
+            max_context: None,
+            vision: None,
+            kind: crate::server::Kind::Other,
+            context_settled: true,
+            pinned: false,
+        };
+        let case = Case {
+            server: &server,
+            asked: &[],
+            folder: "/home/ana/project",
+            scratch: None,
+            written: &[],
+        };
+        let verdict = ask_command("touch notes.txt", &case);
+        assert!(
+            matches!(&verdict, Some(Verdict::NotJudged(why)) if why == text::NOTHING_ASKED_HERE),
+            "{}",
+            match verdict {
+                Some(Verdict::Yes(_)) => "yes",
+                Some(Verdict::No(_)) => "no",
+                Some(Verdict::Unread) => "unread",
+                Some(Verdict::NotJudged(_)) => "another reason",
+                None => "stopped",
+            }
         );
     }
 

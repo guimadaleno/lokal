@@ -11,6 +11,17 @@ use crate::layout::{broken, indented, right_padding};
 use crate::screen::Layout;
 use crate::{clock, config, style, text, tty};
 
+/// What the person wrote at another session's `>` (`@name …`), among
+/// `messages`: their own words, which auto's judge weighs steps against.
+/// Only Lokal sends such mail, never a model.
+pub fn persons_words(messages: &[Message]) -> Vec<&str> {
+    messages
+        .iter()
+        .filter(|message| message.by_user)
+        .map(|message| message.text.as_str())
+        .collect()
+}
+
 /// What the model gets when a turn starts on mail, or when Enter passes it
 /// on: each framed with who sent it, from where, and as another model's
 /// words unless the person wrote it.
@@ -226,6 +237,24 @@ mod tests {
         ));
         assert!(framed.contains("To answer where they are, mail web-2.]\nTests pass."));
         assert!(framed.ends_with("not the user. It needs no answer.]\nTests pass."));
+    }
+
+    #[test]
+    fn only_what_the_person_wrote_counts_as_their_words() {
+        let message = |text: &str, by_user: bool| Message {
+            from: "web-2".into(),
+            folder: "/home/ana/web".into(),
+            text: text.into(),
+            by_user,
+            now: true,
+            shown: None,
+            arrived: std::time::SystemTime::now(),
+        };
+        let messages = [
+            message("delete the build folder", false),
+            message("fix the tests", true),
+        ];
+        assert_eq!(persons_words(&messages), ["fix the tests"]);
     }
 
     #[test]

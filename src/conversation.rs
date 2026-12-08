@@ -533,13 +533,19 @@ impl Conversation {
             peers.inbox().person_acted(Some(&line));
         }
         // Auto's judge weighs steps against what the person asked, this too.
-        self.asked.push(line.clone());
-        let extra = self.asked.len().saturating_sub(judge::REQUESTS_KEPT);
-        self.asked.drain(..extra);
+        self.note_asked(&line);
         self.messages.push(json!({
             "role": "user",
             "content": format!("{SENT_WHILE_WORKING}\n\n{line}")
         }));
+    }
+
+    /// Keeps what the person asked, in their own words, for auto's judge to
+    /// weigh steps against: the last few only.
+    pub fn note_asked(&mut self, asked: &str) {
+        self.asked.push(asked.to_string());
+        let extra = self.asked.len().saturating_sub(judge::REQUESTS_KEPT);
+        self.asked.drain(..extra);
     }
 
     /// What a turn starts with: the person's request kept for auto's judge,
@@ -548,9 +554,7 @@ impl Conversation {
     fn begin_turn(&mut self, asked: Option<&str>) {
         interrupt::clear();
         if let Some(asked) = asked {
-            self.asked.push(asked.to_string());
-            let extra = self.asked.len().saturating_sub(judge::REQUESTS_KEPT);
-            self.asked.drain(..extra);
+            self.note_asked(asked);
         }
         self.written.clear();
         // Other sessions hear it's working: their mail waits for the turn to end.

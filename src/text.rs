@@ -206,7 +206,7 @@ pub fn judge_ran(reason: &str) -> String {
         format!("auto ran it: {reason}")
     }
 }
-/// Over the question, when the judge said no.
+/// Over the question, when the judge said no or wasn't asked.
 pub fn judge_asks(reason: &str) -> String {
     if reason.is_empty() {
         "Auto asks you instead.".into()
@@ -215,6 +215,9 @@ pub fn judge_asks(reason: &str) -> String {
     }
 }
 pub const JUDGE_UNREAD: &str = "Auto asks you instead: the model's verdict couldn't be read.";
+/// Why auto asks, without the judge, when mail starts a turn before the
+/// person asked anything here, or since `/new` or `lokal -r`.
+pub const NOTHING_ASKED_HERE: &str = "there's no request of yours here to weigh it against yet.";
 
 /// Under a `!command` that couldn't start.
 pub fn cant_start_bash(error: &str) -> String {

@@ -97,8 +97,10 @@ fn decide(
         print_indented(&text::judge_ran(reason), style::faint);
         return Ok(true);
     }
-    // The judge's no, or a verdict it couldn't read, asks on No.
-    let approval = input.approve(command, on_yes && verdict.is_none());
+    // The judge's no, or a verdict it couldn't read, asks on No; a step
+    // it wasn't asked about asks as in manual.
+    let unjudged = matches!(verdict, None | Some(Verdict::NotJudged(_)));
+    let approval = input.approve(command, on_yes && unjudged);
     input.keep_approval(&approval, command);
     match refused(approval) {
         Some(outcome) => Err(outcome),
