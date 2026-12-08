@@ -499,7 +499,7 @@ impl Conversation {
             if reply.tool_calls.is_empty() {
                 break;
             }
-            if !self.run_tools(&reply, input, on_mail) {
+            if !self.run_tools(&reply, input) {
                 end = Turn::SteppedIn;
                 break;
             }
@@ -610,7 +610,7 @@ impl Conversation {
     /// Runs the tools the model asked for, each in the mode chosen when it
     /// starts. False when the turn ends here: the person stopped it or said
     /// no.
-    fn run_tools(&mut self, reply: &Reply, input: &mut Input, on_mail: bool) -> bool {
+    fn run_tools(&mut self, reply: &Reply, input: &mut Input) -> bool {
         let mut stopped = false;
         let mut declined = false;
         for (index, call) in reply.tool_calls.iter().enumerate() {
@@ -630,7 +630,7 @@ impl Conversation {
                 // Auto chosen during the step before: its warning goes
                 // ahead of this one, rather than inside it.
                 mode::show_warning();
-                let mode = mode::for_step(on_mail);
+                let mode = mode::current();
                 let case = judge::Case {
                     server: &self.server,
                     asked: &self.asked,

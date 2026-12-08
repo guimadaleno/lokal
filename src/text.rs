@@ -116,7 +116,7 @@ pub const SETTINGS_TEMPLATE: &str = "\
 # times = off
 
 # The mode each conversation starts on, instead of manual: accept-edits or
-# auto. Shift+Tab still cycles them, and a turn mail started stays manual.
+# auto. Shift+Tab still cycles them, and turns mail starts follow it too.
 # mode = auto
 
 # Mail between your Lokal sessions on this computer. auto: it starts a turn

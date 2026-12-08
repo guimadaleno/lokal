@@ -29,10 +29,10 @@ paths:
 - **Accept edits is the one exception, and the person picks it** with Shift+Tab (`src/mode.rs`), at the `>` or mid-turn, from the next step on; auto includes it. A change in the working or scratch folder, with nothing hidden on the way and in no protected place (`files::asking`), is written once its diff shows, with a faint line saying so.
   - **Auto adds the judge for the rest** (#36): a change anywhere else that isn't protected, a working folder of `~` or the Windows desktop included, is written once the judge says yes. It reads the path, never the content.
   - **Everything else asks as always:** a protected place (`protected::is_protected`), on No, and `remember`.
-  - **A turn mail started stays manual:** another model wrote that mail, and it may have been steered.
+  - **A turn mail started follows the mode too,** so sessions can work together without an Enter at each step (rule `mail`).
   - **A session starts on manual unless the settings say otherwise** (#55): `mode = accept-edits` or `mode = auto`, a line only the person writes. Auto's warning then shows as the session starts, saying where it came from.
   - **A long diff still shows only its start:** the person chose not to be asked, and inside git, `git diff` shows the rest.
-  - **The mode shows at the right of the `>` and in the spinner's label** while it isn't manual, so Shift+Tab is seen to take, mid-turn too. In a turn mail started, they show the mode chosen, not the one that applies.
+  - **The mode shows at the right of the `>` and in the spinner's label** while it isn't manual, so Shift+Tab is seen to take, mid-turn too.
 
 ## Let the model change Lokal's own files
 

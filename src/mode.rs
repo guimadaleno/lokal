@@ -1,8 +1,9 @@
 //! How much Lokal asks before a step: the mode the person picks with
 //! Shift+Tab, at the `>` or while Lokal works. A conversation at a terminal
 //! starts on the one the settings name (`mode = auto`), manual without one;
-//! a one-shot request on manual. A turn mail started stays manual whatever
-//! the mode.
+//! a one-shot request on manual. A turn another session's mail started
+//! follows it too: the person picked it, and auto's judge reads only their
+//! own requests.
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
@@ -52,12 +53,6 @@ pub fn next() {
     MODE.store(next as u8, Ordering::SeqCst);
 }
 
-/// The mode for a step: manual in a turn mail started, since another model
-/// wrote that mail, and it may have been steered.
-pub fn for_step(on_mail: bool) -> Mode {
-    if on_mail { Mode::Manual } else { current() }
-}
-
 /// Auto is on, and its warning hasn't shown this session.
 pub fn warning_due() -> bool {
     current() == Mode::Auto && !WARNED.load(Ordering::SeqCst)
@@ -98,16 +93,13 @@ mod tests {
 
     // One test, since the mode is one for the whole process.
     #[test]
-    fn modes_start_as_set_go_round_and_stay_manual_on_mail() {
+    fn modes_start_as_set_and_go_round() {
         assert_eq!(current(), Mode::Manual);
         assert!(!warn_of_auto());
         next();
         assert_eq!(current(), Mode::AcceptEdits);
-        assert_eq!(for_step(false), Mode::AcceptEdits);
-        assert_eq!(for_step(true), Mode::Manual);
         next();
         assert_eq!(current(), Mode::Auto);
-        assert_eq!(for_step(true), Mode::Manual);
         // The warning, once.
         assert!(warning_due());
         assert!(warn_of_auto());
@@ -120,10 +112,8 @@ mod tests {
         assert_eq!(current(), Mode::Manual);
         start(Mode::AcceptEdits, true);
         assert_eq!(current(), Mode::AcceptEdits);
-        assert_eq!(for_step(true), Mode::Manual);
         start(Mode::Auto, true);
         assert_eq!(current(), Mode::Auto);
-        assert_eq!(for_step(true), Mode::Manual);
         start(Mode::Manual, true);
         assert_eq!(current(), Mode::Manual);
     }
